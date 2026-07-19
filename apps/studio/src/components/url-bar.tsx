@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-export type LoadStatus = "idle" | "loading" | "ready" | "invalid";
+export type LoadStatus = "idle" | "loading" | "requested" | "invalid";
 
 type UrlBarProps = {
   value: string;
@@ -37,8 +37,10 @@ export function UrlBar({
       <Input
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onFocus={(e) => e.currentTarget.select()}
         placeholder="http://localhost:5173"
         spellCheck={false}
+        autoComplete="off"
         autoCapitalize="off"
         autoCorrect="off"
         aria-invalid={status === "invalid"}

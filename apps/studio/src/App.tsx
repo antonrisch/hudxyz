@@ -1,23 +1,42 @@
 import { Bug } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Dpad } from "@/components/dpad";
 import { Stage } from "@/components/stage";
 import { UrlBar, type LoadStatus } from "@/components/url-bar";
 import { Button } from "@/components/ui/button";
-import { focusTarget, isHostAvailable, navigate, openDevtools, reload } from "@/lib/host";
+import { INTENT_BY_KEY, isChromeTextInput, type DeviceIntent } from "@/lib/device";
+import {
+  deviceKey,
+  focusTarget,
+  isHostAvailable,
+  navigate,
+  openDevtools,
+  reload,
+} from "@/lib/host";
 import { validateTargetUrl } from "@/lib/url";
 
-const DEFAULT_URL = "http://localhost:3000";
+const DEFAULT_URL = "http://localhost:3000/";
+
+function initialUrlFromQuery(): string {
+  try {
+    const fromQuery = new URLSearchParams(window.location.search).get("url");
+    if (!fromQuery) return DEFAULT_URL;
+    const result = validateTargetUrl(fromQuery);
+    return result.ok ? result.url : DEFAULT_URL;
+  } catch {
+    return DEFAULT_URL;
+  }
+}
 
 function statusCopy(status: LoadStatus, detail?: string): string {
   switch (status) {
     case "idle":
       return "Idle";
     case "loading":
-      return "Loading…";
-    case "ready":
-      return "Ready";
+      return "Sending…";
+    case "requested":
+      return "Requested";
     case "invalid":
       return detail ?? "Invalid URL";
     default: {
@@ -28,10 +47,11 @@ function statusCopy(status: LoadStatus, detail?: string): string {
 }
 
 export default function App() {
-  const [urlDraft, setUrlDraft] = useState(DEFAULT_URL);
-  const [status, setStatus] = useState<LoadStatus>("idle");
+  const [urlDraft, setUrlDraft] = useState(initialUrlFromQuery);
+  const [status, setStatus] = useState<LoadStatus>(isHostAvailable() ? "requested" : "idle");
   const [statusDetail, setStatusDetail] = useState<string | undefined>();
   const host = isHostAvailable();
+  const pressedKeys = useRef<Set<DeviceIntent>>(new Set());
 
   const go = () => {
     const result = validateTargetUrl(urlDraft);
@@ -44,18 +64,86 @@ export default function App() {
     setStatus("loading");
     setStatusDetail(undefined);
     navigate(result.url);
-    setStatus("ready");
+    focusTarget();
+    // Host has no page-load feedback yet — "requested" means navigate was sent.
+    setStatus("requested");
   };
 
   const onReload = () => {
     setStatus("loading");
     reload();
-    setStatus("ready");
+    focusTarget();
+    setStatus("requested");
   };
 
+  // Synthetic device keys while chrome has focus. Track downs so every keyup
+  // (or blur) releases even if modifiers/focus changed mid-press.
   useEffect(() => {
+    if (!host) return;
+
+    const release = (intent: DeviceIntent) => {
+      if (!pressedKeys.current.has(intent)) return;
+      pressedKeys.current.delete(intent);
+      deviceKey(intent, "up");
+    };
+
+    const releaseAll = () => {
+      for (const intent of [...pressedKeys.current]) {
+        release(intent);
+      }
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
-      // Safari/WebKit Inspector on the target WebView (Cmd+Option+I).
+      // Chrome-local Inspect; native menu ⌘⌥I also works when target is focused.
+      if (e.metaKey && e.altKey && e.code === "KeyI") {
+        e.preventDefault();
+        openDevtools();
+        return;
+      }
+
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (isChromeTextInput(e.target)) return;
+
+      const intent = INTENT_BY_KEY[e.key];
+      if (!intent) return;
+      if (e.repeat) return;
+
+      e.preventDefault();
+      if (pressedKeys.current.has(intent)) return;
+      pressedKeys.current.add(intent);
+      deviceKey(intent, "down");
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      const intent = INTENT_BY_KEY[e.key];
+      if (!intent) return;
+      // Always pair a prior down — do not re-check modifiers / text input.
+      if (!pressedKeys.current.has(intent)) return;
+      e.preventDefault();
+      release(intent);
+    };
+
+    const onBlur = () => releaseAll();
+    const onVis = () => {
+      if (document.visibilityState === "hidden") releaseAll();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVis);
+      releaseAll();
+    };
+  }, [host]);
+
+  useEffect(() => {
+    if (host) return;
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey && e.altKey && e.code === "KeyI") {
         e.preventDefault();
         openDevtools();
@@ -63,7 +151,13 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [host]);
+
+  useEffect(() => {
+    if (!host) return;
+    const id = window.setTimeout(() => focusTarget(), 100);
+    return () => window.clearTimeout(id);
+  }, [host]);
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
@@ -88,7 +182,7 @@ export default function App() {
           variant="outline"
           size="sm"
           aria-label="Open Web Inspector"
-          title="Inspect (⌘⌥I)"
+          title="Inspect Target (⌘⌥I)"
           onClick={() => openDevtools()}
         >
           <Bug data-icon="inline-start" />
@@ -96,15 +190,17 @@ export default function App() {
         </Button>
       </header>
 
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 p-6">
-        <Stage label={host ? null : "Start the Rust host to load a target"} />
-        <div className="flex items-center gap-4">
+      <main className="flex min-h-0 flex-1 items-center justify-center gap-8 p-4">
+        <Stage covered={host} label={host ? null : "Start the Rust host to load a target"} />
+        <aside className="flex shrink-0 flex-col items-start gap-3">
           <Dpad />
           <div className="max-w-48 space-y-1 text-xs text-muted-foreground">
             <p>
               {statusCopy(status, statusDetail)}
               {!host ? " · browser-only preview" : null}
             </p>
+            <p>Arrows / Enter / Esc → device</p>
+            <p>Inspect: button or ⌘⌥I (View menu)</p>
             <button
               type="button"
               className="text-left underline-offset-2 hover:underline"
@@ -113,7 +209,7 @@ export default function App() {
               Focus target
             </button>
           </div>
-        </div>
+        </aside>
       </main>
     </div>
   );

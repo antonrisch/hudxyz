@@ -6,12 +6,17 @@ import {
   Pointer,
   type LucideIcon,
 } from "lucide-react";
-import { useId, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { DeviceIntent } from "@/lib/device";
 import { deviceKey, focusTarget } from "@/lib/host";
 import { cn } from "@/lib/utils";
+
+/** Keep the D-pad button from taking focus so the target WebView can receive physical keys. */
+function dropFocus(e: MouseEvent) {
+  e.preventDefault();
+}
 
 const DPAD_CLIP_UNITS = 96;
 const DPAD_CROSS_PATH =
@@ -56,25 +61,21 @@ function Cell({
   label,
   placement,
   pressed,
-  onPressedChange,
+  onDown,
+  onUp,
 }: {
   intent: DeviceIntent;
   Icon: LucideIcon;
   label: string;
   placement: string;
   pressed: boolean;
-  onPressedChange: (intent: DeviceIntent, pressed: boolean) => void;
+  onDown: (intent: DeviceIntent) => void;
+  onUp: (intent: DeviceIntent) => void;
 }) {
   const pressDown = (e: PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     focusTarget();
-    onPressedChange(intent, true);
-    deviceKey(intent, "down");
-  };
-
-  const pressUp = (intentValue: DeviceIntent) => {
-    onPressedChange(intentValue, false);
-    deviceKey(intentValue, "up");
+    onDown(intent);
   };
 
   return (
@@ -82,11 +83,14 @@ function Cell({
       type="button"
       variant="ghost"
       size="icon"
+      tabIndex={-1}
       aria-label={label}
       aria-pressed={pressed}
+      onMouseDown={dropFocus}
       onPointerDown={pressDown}
-      onPointerUp={() => pressUp(intent)}
-      onPointerCancel={() => pressUp(intent)}
+      onPointerUp={() => onUp(intent)}
+      onPointerCancel={() => onUp(intent)}
+      onLostPointerCapture={() => onUp(intent)}
       className={cn(
         "touch-manipulation rounded-lg border-0 bg-transparent text-primary-foreground shadow-none hover:bg-primary/80",
         intent === "select" &&
@@ -101,16 +105,49 @@ function Cell({
 
 export function Dpad() {
   const clipPathId = useId();
+  const pressedRef = useRef<Set<DeviceIntent>>(new Set());
   const [pressed, setPressed] = useState<ReadonlySet<DeviceIntent>>(new Set());
 
-  const onPressedChange = (intent: DeviceIntent, isDown: boolean) => {
-    setPressed((prev) => {
-      const next = new Set(prev);
-      if (isDown) next.add(intent);
-      else next.delete(intent);
-      return next;
-    });
+  const sync = (next: Set<DeviceIntent>) => {
+    pressedRef.current = next;
+    setPressed(new Set(next));
   };
+
+  const onDown = (intent: DeviceIntent) => {
+    if (pressedRef.current.has(intent)) return;
+    const next = new Set(pressedRef.current);
+    next.add(intent);
+    sync(next);
+    deviceKey(intent, "down");
+  };
+
+  const onUp = (intent: DeviceIntent) => {
+    if (!pressedRef.current.has(intent)) return;
+    const next = new Set(pressedRef.current);
+    next.delete(intent);
+    sync(next);
+    deviceKey(intent, "up");
+  };
+
+  const releaseAll = () => {
+    for (const intent of [...pressedRef.current]) {
+      onUp(intent);
+    }
+  };
+
+  useEffect(() => {
+    const onBlur = () => releaseAll();
+    const onVis = () => {
+      if (document.visibilityState === "hidden") releaseAll();
+    };
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("visibilitychange", onVis);
+      releaseAll();
+    };
+  }, []);
 
   return (
     <div className="relative size-24 shrink-0" aria-label="D-pad">
@@ -146,7 +183,8 @@ export function Dpad() {
             label={cell.label}
             placement={cell.placement}
             pressed={pressed.has(cell.intent)}
-            onPressedChange={onPressedChange}
+            onDown={onDown}
+            onUp={onUp}
           />
         ))}
       </div>

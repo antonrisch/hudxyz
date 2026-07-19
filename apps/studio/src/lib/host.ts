@@ -23,14 +23,19 @@ export function isHostAvailable(): boolean {
   return typeof window !== "undefined" && typeof window.ipc?.postMessage === "function";
 }
 
+/** Serialize a command for wry `window.ipc.postMessage` (and unit tests). */
+export function serializeCommand(command: ChromeCommand): string {
+  return JSON.stringify(command);
+}
+
 export function postCommand(command: ChromeCommand): boolean {
   if (!isHostAvailable()) {
-    if (import.meta.env.DEV) {
+    if (import.meta.env?.DEV) {
       console.debug("[studio] host ipc unavailable", command);
     }
     return false;
   }
-  window.ipc!.postMessage(JSON.stringify(command));
+  window.ipc!.postMessage(serializeCommand(command));
   return true;
 }
 

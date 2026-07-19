@@ -14,3 +14,21 @@ export const KEY_BY_INTENT: Record<DeviceIntent, string> = {
   select: "Enter",
   back: "Escape",
 };
+
+/** Physical keys the glasses emit → device intents. */
+export const INTENT_BY_KEY: Record<string, DeviceIntent> = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  Enter: "select",
+  Escape: "back",
+};
+
+/** Chrome fields that should keep arrow/enter for themselves. */
+export function isChromeTextInput(el: EventTarget | null): boolean {
+  const node = el as HTMLElement | null;
+  if (!node) return false;
+  const tag = node.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || node.isContentEditable;
+}
