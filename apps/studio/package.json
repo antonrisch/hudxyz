@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n vite,native \"vite\" \"cargo run --manifest-path native/Cargo.toml -- http://localhost:3000\"",
+    "dev": "concurrently -n vite,native -k \"vite\" \"node scripts/wait-chrome.mjs && cargo run --manifest-path native/Cargo.toml -- http://127.0.0.1:5174/fixture.html\"",
     "dev:vite": "vite",
-    "dev:native": "cargo run --manifest-path native/Cargo.toml -- http://localhost:3000",
+    "dev:native": "cargo run --manifest-path native/Cargo.toml --",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test": "tsx --test src/lib/studio.test.ts",
     "format": "oxfmt",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
@@ -34,6 +35,7 @@
     "@vitejs/plugin-react": "^6.0.3",
     "concurrently": "^10.0.3",
     "tailwindcss": "^4",
+    "tsx": "^4.23.1",
     "typescript": "^5",
     "vite": "^8.1.1"
   }

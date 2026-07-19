@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>hudxyz Studio</title>
+    <!-- Dev-only: React Grab (agent UI context). Vite evaluates import.meta.env in this module. -->
+    <script type="module">
+      if (import.meta.env.DEV) {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/react-grab/dist/index.global.js";
+        script.crossOrigin = "anonymous";
+        document.head.appendChild(script);
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

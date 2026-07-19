@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HUD Studio fixture</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #000;
+        color: #fff;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 12px;
+        letter-spacing: 0.02em;
+        color: #a3a3a3;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      button.focusable {
+        background: #171717;
+        color: #fff;
+        border: 1px solid #404040;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font: inherit;
+      }
+      button.focusable:focus {
+        outline: 2px solid #0067ff;
+        outline-offset: 2px;
+      }
+      #meta,
+      #log {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      #meta {
+        color: #a3a3a3;
+        margin-bottom: 12px;
+      }
+      #log {
+        border-top: 1px solid #262626;
+        padding-top: 12px;
+        max-height: 360px;
+        overflow: auto;
+      }
+      .trusted {
+        color: #4ade80;
+      }
+      .synthetic {
+        color: #fbbf24;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>HUD Studio key / focus fixture</h1>
+    <div id="meta"></div>
+    <div class="row">
+      <button type="button" class="focusable" id="a">Button A</button>
+      <button type="button" class="focusable" id="b">Button B</button>
+      <a class="focusable" id="link" href="#clicked">Link</a>
+    </div>
+    <div id="log"></div>
+    <script>
+      const logEl = document.getElementById("log");
+      const metaEl = document.getElementById("meta");
+      const lines = [];
+
+      function refreshMeta() {
+        const active = document.activeElement;
+        metaEl.textContent = [
+          `innerWidth×innerHeight = ${window.innerWidth}×${window.innerHeight}`,
+          `activeElement = ${active ? active.id || active.tagName : "(none)"}`,
+          `window.ipc = ${typeof window.ipc}`,
+        ].join("\n");
+      }
+
+      function push(line, className) {
+        lines.unshift(line);
+        if (lines.length > 40) lines.pop();
+        logEl.innerHTML = lines
+          .map((l) => {
+            const cls = l.includes("isTrusted=true")
+              ? "trusted"
+              : l.includes("isTrusted=false")
+                ? "synthetic"
+                : "";
+            return `<div class="${cls}">${l}</div>`;
+          })
+          .join("");
+        refreshMeta();
+      }
+
+      function describeKey(e) {
+        return [
+          `${e.type}`,
+          `key=${JSON.stringify(e.key)}`,
+          `code=${JSON.stringify(e.code)}`,
+          `isTrusted=${e.isTrusted}`,
+          `defaultPrevented=${e.defaultPrevented}`,
+          `target=${e.target && (e.target.id || e.target.tagName)}`,
+        ].join(" ");
+      }
+
+      ["keydown", "keyup"].forEach((type) => {
+        window.addEventListener(
+          type,
+          (e) => {
+            push(describeKey(e));
+          },
+          true,
+        );
+      });
+
+      document.getElementById("a").addEventListener("click", () => push("click #a"));
+      document.getElementById("b").addEventListener("click", () => push("click #b"));
+      document.getElementById("link").addEventListener("click", (e) => {
+        e.preventDefault();
+        push("click #link (prevented)");
+      });
+
+      window.addEventListener("focusin", () => refreshMeta());
+      window.addEventListener("resize", () => refreshMeta());
+      refreshMeta();
+      document.getElementById("a").focus();
+    </script>
+  </body>
+</html>
