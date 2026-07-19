@@ -15,6 +15,9 @@ export default defineConfig({
     },
   },
   server: {
+    // Pin IPv4 so the wry chrome WebView (http://127.0.0.1:5174) can connect.
+    // Default Vite bind is [::1] only on this machine, which 127.0.0.1 cannot reach.
+    host: "127.0.0.1",
     port: 5174,
     strictPort: true,
   },

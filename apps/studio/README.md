@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# HUD Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+macOS Apple Silicon local helper for Meta Ray-Ban Display web apps.
 
-Currently, two official plugins are available:
+Trusted React/Vite chrome + isolated WKWebView (via Rust `tao` + `wry`) for a fixed 600×600 preview with D-pad input. No iframe proxy, no project changes required on the target app.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Prerequisites
 
-## React Compiler
+- Node >= 22.12, pnpm
+- Rust toolchain (stable), macOS Apple Silicon
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Dev
 
-## Expanding the Oxlint configuration
+```bash
+# Terminal 1 — Studio chrome (Vite on 127.0.0.1:5174)
+pnpm --filter @hudxyz/studio dev
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+# Terminal 2 — your MRBD app (example: apps/web)
+pnpm dev
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# Terminal 3 — Native host window (not the browser tab)
+cd apps/studio/native
+cargo run -- http://localhost:3000
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Use the **hudxyz Studio** native window. The browser tab at `:5174` is chrome-only and never embeds the target.
+
+Chrome UI: URL bar, 600×600 stage, D-pad, Inspect (⌘⌥I). Target WebView is a sibling native view positioned over the stage hole.
