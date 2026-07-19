@@ -3,6 +3,9 @@
   "private": true,
   "scripts": {
     "dev": "pnpm --filter @hudxyz/web dev",
+    "dev:snake": "pnpm --filter @hudxyz/snake dev",
+    "dev:studio": "pnpm --filter @hudxyz/studio dev",
+    "dev:studio:cli": "pnpm --filter @hudxyz/studio dev:cli",
     "ngrok": "ngrok http --url=cheerful-python-carefully.ngrok-free.app 3000",
     "build": "pnpm -r build",
     "lint": "oxlint",

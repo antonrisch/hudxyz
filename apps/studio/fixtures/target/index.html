@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=600, height=600, initial-scale=1.0, user-scalable=no" />
+    <meta name="mrbd-web-app-capable" content="yes" />
+    <title>Studio fixture target</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        width: 600px;
+        height: 600px;
+        overflow: hidden;
+        background: #000;
+        color: #fff;
+        box-sizing: border-box;
+        padding: 16px;
+      }
+      h1 {
+        font-size: 14px;
+        font-weight: 600;
+        margin: 0 0 12px;
+        color: #a3a3a3;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      button.focusable {
+        background: #171717;
+        color: #fff;
+        border: 1px solid #404040;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font: inherit;
+        min-height: 44px;
+      }
+      button.focusable:focus {
+        outline: 2px solid #0067ff;
+        outline-offset: 2px;
+      }
+      #log {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        border-top: 1px solid #262626;
+        padding-top: 12px;
+        max-height: 360px;
+        overflow: auto;
+      }
+      .synthetic {
+        color: #fbbf24;
+      }
+      .trusted {
+        color: #4ade80;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Studio key / focus fixture</h1>
+    <div class="row">
+      <button type="button" class="focusable" id="a">Button A</button>
+      <button type="button" class="focusable" id="b">Button B</button>
+    </div>
+    <div id="log"></div>
+    <script>
+      const logEl = document.getElementById("log");
+      const lines = [];
+      function push(line) {
+        lines.unshift(line);
+        if (lines.length > 40) lines.pop();
+        logEl.innerHTML = lines
+          .map((l) => {
+            const cls = l.includes("isTrusted=true")
+              ? "trusted"
+              : l.includes("isTrusted=false")
+                ? "synthetic"
+                : "";
+            return `<div class="${cls}">${l}</div>`;
+          })
+          .join("");
+      }
+      ["keydown", "keyup"].forEach((type) => {
+        window.addEventListener(
+          type,
+          (e) => {
+            push(
+              `${e.type} key=${JSON.stringify(e.key)} isTrusted=${e.isTrusted} target=${
+                e.target && (e.target.id || e.target.tagName)
+              }`,
+            );
+          },
+          true,
+        );
+      });
+      document.getElementById("a").addEventListener("click", () => push("click #a"));
+      document.getElementById("b").addEventListener("click", () => push("click #b"));
+      document.getElementById("a").focus();
+    </script>
+  </body>
+</html>
