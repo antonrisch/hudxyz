@@ -21,7 +21,7 @@ use wry::{Rect, WebViewBuilder};
 
 const DEFAULT_TARGET: &str = "http://localhost:3000";
 const CHROME_DEV_URL: &str = "http://127.0.0.1:5174/";
-const WINDOW_TITLE: &str = "HUD Studio";
+const WINDOW_TITLE: &str = "hudxyz Studio";
 
 #[derive(Debug)]
 enum UserEvent {
@@ -101,7 +101,7 @@ fn main() {
 
     let target = TargetSurface::new(target_webview);
 
-    println!("HUD Studio");
+    println!("hudxyz Studio");
     println!("  chrome: {CHROME_DEV_URL}");
     println!("  target: {initial_url}");
     println!("  tip:    start Vite chrome with `pnpm --filter @hudxyz/studio dev`");
