@@ -8,3 +8,4 @@ dist
 .pnpm-store
 .scrape
 .vercel
+**/target/
