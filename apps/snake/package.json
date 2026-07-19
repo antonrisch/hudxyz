@@ -1,0 +1,14 @@
+{
+  "name": "@hudxyz/snake",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Classic Snake for Meta Ray-Ban Display (600×600)",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
