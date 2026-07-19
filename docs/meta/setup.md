@@ -65,3 +65,17 @@ While it's possible to point MRBD at any website, most sites are not configured 
 
 - HTTP-only URLs are not supported. The glasses runtime requires HTTPS for every Web App URL it loads.
 - Our [AI Coding plugin](https://github.com/facebookincubator/meta-wearables-webapp) includes skills that will help you deploy to Vercel.
+
+## Local preview with hudxyz Studio
+
+While iterating on localhost (before HTTPS hosting), use **hudxyz Studio** to preview at 600×600 with D-pad input:
+
+```sh
+# Terminal 1 — your app
+pnpm dev   # e.g. http://localhost:5173
+
+# Terminal 2 — Studio gateway
+npx @hudxyz/studio http://localhost:5173
+```
+
+Studio opens a Chromium window against the hosted shell (`studio.hudxyz.com`) and a local loopback gateway. See `apps/studio/README.md` in the monorepo for in-repo development (`pnpm dev:studio` + `HUD_STUDIO_ALLOW_UI_ORIGIN_OVERRIDE=1` + `HUD_STUDIO_UI_ORIGIN`).

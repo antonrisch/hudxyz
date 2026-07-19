@@ -39,6 +39,17 @@ Use https://wearables.developer.meta.com/docs/develop/webapps/build/, then use t
 Use https://wearables.developer.meta.com/docs/develop/webapps/build/, then use the Wearables MCP endpoint https://mcp.developer.meta.com/wearables to call search_webapps_docs for current Meta Ray-Ban Display Web Apps constraints and troubleshooting guidance. If search_webapps_docs is unavailable, use the linked build guide and state that MCP docs lookup was unavailable before proceeding. Inspect this Web App first and identify whether the issue is layout, input navigation, storage, sensors, or deployment. Preserve the fixed 600 x 600 pixel viewport, no-scrolling behavior, arrow-key and Enter input model, and dark additive-display UI. Make the smallest fix and run the relevant local checks.
 ```
 
+### Local browser verification
+
+Before deploying to HTTPS for the glasses:
+
+1. Start your local dev server.
+2. Run `npx @hudxyz/studio http://localhost:<port>` (or the monorepo `pnpm --filter @hudxyz/studio dev:cli` flow with `HUD_STUDIO_ALLOW_UI_ORIGIN_OVERRIDE=1` + `HUD_STUDIO_UI_ORIGIN` when pointing at local Vite).
+3. Confirm D-pad / arrow-key focus movement and Enter activation inside the 600×600 stage.
+4. Use Chrome DevTools on the nested app frame if you need to inspect DOM/CSS.
+
+Studio is for **localhost loopback apps** with relative URLs and location-derived HMR. External OAuth redirects and absolute self-URLs that bypass the gateway are unsupported — restart the CLI or fix the app URL shape instead of rewriting HTML.
+
 ## HTML metadata
 
 Add the following metadata to the `<head>` of your HTML file. This allows your web app to support upcoming discovery surfaces and enables us to message users when a website isn't compatible with MRBD.

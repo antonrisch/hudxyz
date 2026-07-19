@@ -6,7 +6,13 @@ Guidance for AI agents when working in this repo.
 
 A browser-based **simulator for the Meta Ray-Ban Display** (MRBD) — a monocular waveguide smart-glasses screen — plus a public **apps directory** and **submit** flow for MRBD web apps. The simulator loads real apps in a faithful **600×600** surface on an ordinary desktop browser and drives them with the glasses' D-pad input model, so MRBD apps can be built and previewed without the hardware.
 
-Single Next.js app in **`apps/web`**. pnpm monorepo, Next.js 16 (App Router) + React 19 + Tailwind v4, shadcn/ui on Base UI primitives. Node >= 22.12. Turso (SQLite) for listings; Cloudflare R2 for icons / screenshots / preview video.
+pnpm monorepo with:
+
+- **`apps/web`** (`@hudxyz/web`) — Next.js 16 site, public simulator, apps directory / submit
+- **`apps/studio`** (`@hudxyz/studio`) — local-dev Studio: hosted UI + `npx` loopback gateway for localhost apps
+- **`apps/snake`** (`@hudxyz/snake`) — classic Snake sample (600×600, D-pad)
+
+Next.js 16 (App Router) + React 19 + Tailwind v4, shadcn/ui on Base UI primitives. Node >= 22.12. Turso (SQLite) for listings; Cloudflare R2 for icons / screenshots / preview video.
 
 ## The MRBD target
 
@@ -104,8 +110,9 @@ Application code lives under `src/`. Config, `public/`, and `scripts/` stay at t
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **`AGENTS.md` (this file)** | Product + monorepo: MRBD overview, proxy stack, **directory/submit architecture**, workspace layout, commands, styling tokens                          |
 | **`apps/web/AGENTS.md`**    | App-local only: Next.js 16 quirks, **button / link / Copy icon conventions**, **simulator state ownership**, **listing URL / submit form rules**, perf |
+| **`apps/studio/AGENTS.md`** | Studio-local: hosted UI + CLI gateway layout, protocol/security boundaries, local-dev commands                                                         |
 
-Keep product architecture here. Keep Next/UI/state rules in `apps/web/AGENTS.md`. Do not duplicate either side.
+Keep product architecture here. Keep Next/UI/state rules in `apps/web/AGENTS.md`. Keep Studio wire/CLI rules in `apps/studio/AGENTS.md`. Do not duplicate either side.
 
 ## Styling
 
@@ -118,13 +125,16 @@ Tailwind v4 + the shadcn theme tokens in `src/app/globals.css` (`@theme inline` 
 ## Commands
 
 ```sh
-pnpm dev          # web app: next dev + the wisp server (via concurrently)
-pnpm build        # build all workspaces
-pnpm lint         # oxlint over the repo
-pnpm format       # oxfmt
+pnpm dev              # web app: next dev + the wisp server (via concurrently)
+pnpm dev:snake        # Snake sample at http://127.0.0.1:5180
+pnpm dev:studio       # Studio hosted UI (Vite) at http://127.0.0.1:5174
+pnpm dev:studio:cli   # Studio loopback gateway CLI (set HUD_STUDIO_ALLOW_UI_ORIGIN_OVERRIDE=1 and HUD_STUDIO_UI_ORIGIN for local UI)
+pnpm build            # build all workspaces
+pnpm lint             # oxlint over the repo
+pnpm format           # oxfmt
 ```
 
-Per-app: `pnpm --filter @hudxyz/web <script>`. Type-check with `pnpm --filter @hudxyz/web typecheck`.
+Per-app: `pnpm --filter @hudxyz/web <script>` or `pnpm --filter @hudxyz/studio <script>`.
 
 ## Tooling
 
