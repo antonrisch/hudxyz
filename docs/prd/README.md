@@ -1,4 +1,6 @@
-# Product requirements (apps)
+# Product requirements
+
+## Apps directory (`apps/web`)
 
 PRDs for the hudxyz **apps directory** workstream. Infra (Turso, R2, asset APIs) is largely in place; these docs define the next product slices.
 
@@ -12,3 +14,12 @@ PRDs for the hudxyz **apps directory** workstream. Infra (Turso, R2, asset APIs)
 | 06  | [Collections admin](./06-collections-admin.md)            | Implemented |
 
 **Deferred (see root `AGENTS.md`):** Better Auth, ffmpeg/ffprobe preview normalize, multi-device entities.
+
+## Studio (`apps/studio`)
+
+Local-dev preview for MRBD web apps (hosted UI + loopback gateway). Index: [`studio/README.md`](./studio/README.md).
+
+| #   | Doc                                                                       | Status |
+| --- | ------------------------------------------------------------------------- | ------ |
+| 01  | [Developer surface & roadmap](./studio/01-developer-surface.md)           | Draft  |
+| 02  | [Focus & constraint inspector](./studio/02-focus-constraint-inspector.md) | Draft  |

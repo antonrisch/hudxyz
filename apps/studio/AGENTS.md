@@ -11,6 +11,10 @@ One publishable package that is both:
 
 Do not put Studio into `apps/web`. Do not use Scramjet here.
 
+## Product docs
+
+PRDs for the Studio developer surface and roadmap live under [`docs/prd/studio/`](../../docs/prd/studio/README.md). Prefer those over rediscovering page priorities in chat.
+
 ## Layout
 
 | Path           | Role                                                        |

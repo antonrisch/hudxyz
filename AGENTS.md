@@ -111,6 +111,7 @@ Application code lives under `src/`. Config, `public/`, and `scripts/` stay at t
 | **`AGENTS.md` (this file)** | Product + monorepo: MRBD overview, proxy stack, **directory/submit architecture**, workspace layout, commands, styling tokens                          |
 | **`apps/web/AGENTS.md`**    | App-local only: Next.js 16 quirks, **button / link / Copy icon conventions**, **simulator state ownership**, **listing URL / submit form rules**, perf |
 | **`apps/studio/AGENTS.md`** | Studio-local: hosted UI + CLI gateway layout, protocol/security boundaries, local-dev commands                                                         |
+| **`docs/prd/`**             | Workstream PRDs: directory/submit under root; **Studio surface roadmap** under [`docs/prd/studio/`](docs/prd/studio/README.md)                         |
 
 Keep product architecture here. Keep Next/UI/state rules in `apps/web/AGENTS.md`. Keep Studio wire/CLI rules in `apps/studio/AGENTS.md`. Do not duplicate either side.
 
