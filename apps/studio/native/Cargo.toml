@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+block2 = "0.6.2"
+muda = "0.19.3"
+objc2 = "0.6.4"
+objc2-app-kit = { version = "0.3.2", features = ["NSEvent", "NSView", "NSWindow", "NSApplication", "NSResponder", "block2"] }
+objc2-foundation = { version = "0.3.2", features = ["NSGeometry"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.150"
 tao = "0.35.3"
